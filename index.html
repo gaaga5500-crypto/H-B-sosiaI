@@ -1,0 +1,140 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>H&B</title>
+<style>
+*{box-sizing:border-box}body{font-family:sans-serif;background:#18191a;color:#e4e6eb;margin:0;padding-bottom:70px}
+#login{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+.logo{width:95px;height:95px;border-radius:50%;background:linear-gradient(135deg,#00c6ff,#0072ff,#e91e63);display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:bold}
+#picPreview{width:110px;height:110px;border-radius:50%;object-fit:cover;background:#3a3b3c;margin:15px;border:3px solid #2d88ff}
+input{width:100%;padding:13px;border:0;border-radius:25px;background:#3a3b3c;color:#fff;margin:7px 0}
+button{padding:12px;border:0;border-radius:9px;background:#2d88ff;color:#fff;font-weight:bold}
+.full{width:100%}#app{display:none}.page{display:none}.page.active{display:block}
+.top{position:sticky;top:0;background:#242526;padding:12px 15px;display:flex;justify-content:space-between;font-size:22px;font-weight:bold}
+.box{background:#242526;margin:10px;padding:13px;border-radius:12px}
+.head,.row{display:flex;align-items:center;gap:10px}.row{justify-content:space-between}
+.avatar{width:52px;height:52px;border-radius:50%;background:#2d88ff;display:flex;align-items:center;justify-content:center;font-size:25px}
+.actions{display:flex;gap:7px;margin-top:9px}.actions button{flex:1;background:#3a3b3c}
+small{color:#b0b3b8}.stories{display:flex;gap:10px;overflow:auto;padding:10px}
+.story{min-width:95px;height:145px;border-radius:14px;background:linear-gradient(#2d88ff,#e91e63);padding:10px;display:flex;align-items:flex-end;font-weight:bold}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#242526;display:flex}
+.nav button{flex:1;background:none;font-size:21px;padding:14px 2px}
+.chatRow{display:flex;align-items:center;gap:12px;padding:12px 15px}
+.unread{background:#e41e3f;border-radius:50%;min-width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:12px}
+.bubbleMe{background:#0084ff;padding:10px 14px;border-radius:20px;margin:7px 0;width:fit-content;margin-inline-start:auto}
+.bubbleThem{background:#3a3b3c;padding:10px 14px;border-radius:20px;margin:7px 0;width:fit-content}
+video{width:100%;border-radius:12px}
+</style></head><body>
+<div id="login"><div class="logo">H&B</div><h1>H&B Social</h1><img id="picPreview">
+<label style="color:#2d88ff;font-weight:bold">📷 صورة البروفايل<input type="file" accept="image/*" style="display:none" onchange="choosePic(event)"></label>
+<input id="loginName" placeholder="اسمك"><input type="password" placeholder="كلمة السر">
+<button class="full" onclick="doLogin()">تسجيل الدخول</button></div>
+<div id="app"><div class="top"><span>H&B 🔥</span><span onclick="showPage('search')">🔍</span></div> <div id="home" class="page active">
+<div class="stories"><div class="story">➕ قصة</div><div class="story">Maria</div><div class="story">Batouna</div><div class="story">Yassine</div></div>
+<div class="box"><input id="postText" placeholder="بم تفكر؟"><button class="full" onclick="addPost()">نشر</button></div>
+<div id="posts"></div>
+<div class="box"><b>🐰 H&B Videos</b><p>أول فيديو 🔥</p>
+<video controls src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"></video></div>
+</div>
+<div id="videos" class="page"><div class="box"><h2>📺 الفيديوات</h2>
+<video controls src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"></video></div></div>
+<div id="friends" class="page"><div class="box"><h2>👥 الأصدقاء</h2><div id="friendList"></div></div></div>
+<div id="chat" class="page">
+<div id="chatList"><div class="box row"><h2 style="margin:0">الرسائل</h2><span style="font-size:22px" onclick="createGroup()">👨‍👩‍👧➕</span></div>
+<div class="box"><input placeholder="🔍 بحث" oninput="renderChats(this.value)"></div><div id="chatRows"></div></div>
+<div id="chatThread" style="display:none">
+<div class="box head"><button style="background:none;font-size:22px" onclick="backChats()">➡️</button>
+<div class="avatar" id="threadAvatar">👩</div><div><b id="threadName"></b><br><small id="threadStatus"></small></div></div>
+<div class="box" id="threadMsgs" style="min-height:300px"></div>
+<div class="box" style="display:flex;gap:8px"><input id="threadInput" placeholder="Aa" style="margin:0"><button onclick="sendThread()">➤</button></div>
+</div></div>
+<div id="notif" class="page"><div class="box"><h2>🔔 الإشعارات</h2><p>❤️ Maria أعجبها منشورك</p><p>💬 Yassine علّق عليك</p></div></div>
+<div id="search" class="page"><div class="box"><h2>🔍 البحث عن المستخدمين</h2>
+<input id="userSearch" placeholder="اكتب اسم المستخدم..." oninput="searchUsers(this.value)"><div id="userResults"></div></div></div>
+<div id="menu" class="page"><div class="box"><h2>☰ القائمة</h2>
+<p onclick="showPage('search')">🔍 البحث</p><p onclick="showPage('friends')">👥 الأصدقاء</p>
+<p onclick="logout()">🚪 تسجيل الخروج</p></div></div>
+<div class="nav">
+<button onclick="showPage('home')">🏠</button><button onclick="showPage('videos')">📺</button>
+<button onclick="showPage('friends')">👥</button><button onclick="showPage('chat')">💬</button>
+<button onclick="showPage('notif')">🔔</button><button onclick="showPage('menu')">☰</button>
+</div></div><script>
+let myName=localStorage.getItem('hbName')||'',myPicData='';
+let users=[{name:'Maria',emoji:'👩',info:'الجزائر'},{name:'Batouna',emoji:'👧',info:'الجزائر'},{name:'Yassine',emoji:'🧑',info:'وهران'}];
+let chats=[
+{name:'ڨروب H&B 🔥',emoji:'👨‍👩‍👧',group:true,members:'أنت، Maria، Yassine',last:'Maria: سلام 👋',unread:3,msgs:['Maria: سلام كامل 👋','Yassine: أهلا 😂']},
+{name:'Maria',emoji:'👩',last:'سلام! واش راك؟',unread:2,msgs:['سلام! واش راك؟']},
+{name:'Batouna',emoji:'👧',last:'هههه 😂',unread:1,msgs:['هههه 😂']},
+{name:'Yassine',emoji:'🧑',last:'نتلاقاو غدوة',unread:0,msgs:['نتلاقاو غدوة']}];
+let currentChat=null;
+function choosePic(e){const r=new FileReader();r.onload=()=>{myPicData=r.result;picPreview.src=myPicData};r.readAsDataURL(e.target.files[0])}
+async function doLogin(){myName=loginName.value.trim();if(!myName)return alert('اكتب اسمك');
+localStorage.setItem('hbName',myName);login.style.display='none';app.style.display='block';
+await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:myName})});
+loadPosts();renderChats();loadServerUsers();setInterval(loadServerUsers,3000)}
+function logout(){app.style.display='none';login.style.display='flex'}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active')}
+async function loadPosts(){const posts=await(await fetch('/api/posts')).json();
+document.getElementById('posts').innerHTML=posts.map(p=>`<div class="box"><div class="head"><div class="avatar" onclick="openUserProfile('${p.name}')">👤</div><b>${p.name}</b></div>
+<p>${p.text}</p><small>❤️ ${p.likes} · 💬 ${(p.comments||[]).length}</small>
+<div class="actions"><button onclick="likePost(${p.id})">👍 أعجبني</button><button onclick="commentPost(${p.id})">💬 تعليق</button></div>
+${(p.comments||[]).map(c=>`<p><small>💬 ${c}</small></p>`).join('')}<input id="c${p.id}" placeholder="تعليق..."></div>`).join('')}
+async function addPost(){if(!postText.value.trim())return;await fetch('/api/posts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:myName,text:postText.value})});postText.value='';loadPosts()}
+async function likePost(id){await fetch('/api/posts/'+id+'/like',{method:'POST'});loadPosts()}
+async function commentPost(id){const t=document.getElementById('c'+id).value;if(!t)return;
+await fetch('/api/posts/'+id+'/comment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:myName+': '+t})});loadPosts()}function renderChats(q=''){chatRows.innerHTML=chats.filter(c=>c.name.toLowerCase().includes(q.toLowerCase())).map(c=>
+`<div class="chatRow" onclick="openChat('${c.name}')"><div class="avatar" onclick="event.stopPropagation();openUserProfile('${c.name}')">${c.emoji}</div>
+<div style="flex:1"><b>${c.name}</b><br><small>${c.last}</small></div>${c.unread?`<div class="unread">${c.unread}</div>`:''}</div>`).join('')}
+function createGroup(){const name=prompt('اسم الڨروب؟');if(!name)return;const m=prompt('الأعضاء؟','Maria، Yassine');
+chats.unshift({name:name,emoji:'👨‍👩‍👧',group:true,members:'أنت، '+m,last:'تصنع الڨروب',unread:0,msgs:['تصنع الڨروب 🔥']});renderChats();openChat(name)}
+async function loadHistory(){let all=await(await fetch("/api/messages")).json();let me=String.fromCharCode(1571,1606,1575)+": ";currentChat.msgs=all.filter(m=>m.from==myName&&m.to==currentChat.name||m.from==currentChat.name&&m.to==myName).map(m=>(m.from==myName?me:m.from+": ")+m.text);drawThread()}setInterval(()=>{if(currentChat)loadHistory()},3000);function openChat(name){currentChat=chats.find(c=>c.name===name);currentChat.unread=0;
+chatList.style.display='none';chatThread.style.display='block';threadName.textContent=name;
+threadAvatar.textContent=currentChat.emoji;threadStatus.textContent=currentChat.group?currentChat.members:'● نشط الآن';drawThread();renderChats()}
+function backChats(){chatThread.style.display='none';chatList.style.display='block';renderChats()}
+function drawThread(){threadMsgs.innerHTML=currentChat.msgs.map(m=>`<div class="${m.startsWith('أنا: ')?'bubbleMe':'bubbleThem'}">${m.replace('أنا: ','')}</div>`).join('')}
+async function sendThread(){if(!threadInput.value.trim())return;currentChat.msgs.push('أنا: '+threadInput.value);
+currentChat.last='أنت: '+threadInput.value;await fetch('/api/messages',{method:'POST',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({from:myName,to:currentChat.name,text:threadInput.value})});threadInput.value='';drawThread();loadHistory()}
+
+function searchUsers(q=''){const html=users.filter(u=>u.name.toLowerCase().includes(q.toLowerCase())).map(u=>
+`<div class="row" style="padding:10px 0"><div class="head" onclick="openUserProfile('${u.name}')">
+<div class="avatar">${u.emoji||'👤'}</div><div><b>${u.name}</b><br><small>${u.info||'مستخدم H&B'}</small></div></div>
+<button onclick="openUserProfile('${u.name}')">عرض</button></div>`).join('');
+userResults.innerHTML=html||'<p>ما لقينا حتى مستخدم</p>';friendList.innerHTML=html}
+function openUserProfile(name){const u=users.find(x=>x.name===name)||{};let d=document.getElementById('profOverlay');
+if(!d){d=document.createElement('div');d.id='profOverlay';d.style='position:fixed;inset:0;background:#18191a;z-index:999;overflow:auto';document.body.appendChild(d)}
+d.style.display='block';
+d.innerHTML=`<div style="background:#8a8d91;height:170px"></div>
+<div style="text-align:center;margin-top:-85px">
+<div style="width:170px;height:170px;border-radius:50%;background:#e4e6eb;font-size:95px;display:flex;align-items:center;justify-content:center;margin:auto;border:4px solid #18191a">${u.emoji||'👤'}</div>
+<h1>${name}</h1><p><b id="fol">٠٠</b> المتابعون · <b>٠٠</b> يتابع · <b>٠٠٠</b> منشورات</p><p>✍️ كاتب</p></div>
+<div style="display:flex;gap:10px;padding:15px">
+<button style="flex:1;padding:14px" onclick="document.getElementById('profOverlay').style.display='none';msgUser('${name}')">💬 مراسلة</button>
+<button style="flex:1;padding:14px;background:#3a3b3c" onclick="this.textContent='✅ تتابع';document.getElementById('fol').textContent='٠١'">➕ متابعة</button></div>
+<div style="padding:15px"><h3>معلومات الاتصال</h3><p>💬 ${name} · ${u.info||'مستخدم H&B'}</p>
+<button style="width:100%;padding:14px;background:#3a3b3c" onclick="document.getElementById('profOverlay').style.display='none'">➡️ رجوع</button></div>`}
+function msgUser(name){const u=users.find(x=>x.name===name)||{};
+if(!chats.find(c=>c.name===name))chats.push({name:name,emoji:u.emoji||'👤',last:'',unread:0,msgs:[]});
+showPage('chat');openChat(name)}
+if(myName)loginName.value=myName;searchUsers();renderChats();
+async function loadServerUsers(){try{const su=await(await fetch("/api/users")).json();su.forEach(u=>{if(!users.find(x=>x.name===u.name))users.push(u)});if(myName&&!users.find(x=>x.name===myName))users.push({name:myName});searchUsers(userSearch.value)}catch(e){}}
+function searchUsers(q=''){const html=users.filter(u=>u.name.toLowerCase().includes(q.toLowerCase())).map(u=>
+`<div class="row" style="padding:10px 0"><div class="head" onclick="openUserProfile('${u.name}')">
+<div class="avatar">${u.emoji||'👤'}</div><div><b>${u.name}</b><br><small>${u.info||'مستخدم H&B'}</small></div></div>
+<button onclick="openUserProfile('${u.name}')">عرض</button></div>`).join('');
+userResults.innerHTML=html||'<p>ما لقينا حتى مستخدم</p>';friendList.innerHTML=html}function openUserProfile(name){const u=users.find(x=>x.name===name)||{emoji:'👤'};
+let d=document.getElementById('profOverlay');
+if(!d){d=document.createElement('div');d.id='profOverlay';d.style='position:fixed;inset:0;background:#18191a;z-index:999;overflow:auto';document.body.appendChild(d)}
+d.style.display='block';
+d.innerHTML=`<div style="background:#8a8d91;height:170px"></div>
+<div style="text-align:center;margin-top:-85px">
+<div style="width:170px;height:170px;border-radius:50%;background:#e4e6eb;font-size:95px;display:flex;align-items:center;justify-content:center;margin:auto;border:4px solid #18191a">${u.emoji||'👤'}</div>
+<h1>${name}</h1><p><b id="fol">٠٠</b> المتابعون · <b>٠٠</b> يتابع · <b>٠٠٠</b> منشورات</p><p>✍️ كاتب</p></div>
+<div style="display:flex;gap:10px;padding:15px">
+<button style="flex:1;padding:14px" onclick="document.getElementById('profOverlay').style.display='none';msgUser('${name}')">💬 مراسلة</button>
+<button style="flex:1;padding:14px;background:#3a3b3c" onclick="this.textContent='✅ تتابع';document.getElementById('fol').textContent='٠١'">➕ متابعة</button></div>
+<div style="padding:15px"><h3>معلومات الاتصال</h3><p>💬 ${name} · ${u.info||'مستخدم H&B'}</p>
+<button style="width:100%;padding:14px;background:#3a3b3c" onclick="document.getElementById('profOverlay').style.display='none'">➡️ رجوع</button></div>`}
+function msgUser(name){const u=users.find(x=>x.name===name)||{};
+if(!chats.find(c=>c.name===name))chats.push({name:name,emoji:u.emoji||'👤',last:'',unread:0,msgs:[]});
+showPage('chat');openChat(name)}
+if(myName)loginName.value=myName;searchUsers();renderChats();
+let lastMsgId=0,firstPoll=true;async function pollMsgs(){if(!myName)return;try{const ms=await(await fetch('/api/messages')).json();ms.filter(m=>m.to===myName&&m.id>lastMsgId).forEach(m=>{lastMsgId=Math.max(lastMsgId,m.id);let ch=chats.find(x=>x.name===m.from);if(!ch){ch={name:m.from,emoji:String.fromCodePoint(128100),last:'',unread:0,msgs:[]};chats.push(ch)}ch.msgs.push({me:false,text:m.text});ch.last=m.text;if(!firstPoll&&(!currentChat||currentChat.name!==m.from))ch.unread++;if(!firstPoll&&window.Notification&&Notification.permission==='granted')new Notification(m.from,{body:m.text});renderChats();if(currentChat&&currentChat.name===m.from)drawThread()});firstPoll=false}catch(e){}}setInterval(pollMsgs,3000);document.addEventListener('click',()=>{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()},{once:true});</script><script>setInterval(async()=>{if(!currentChat)return;fetch("/api/seen",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({from:myName,to:currentChat.name})});let ms=await(await fetch("/api/messages")).json();let mine=ms.filter(m=>m.from===myName&&m.to===currentChat.name);document.querySelectorAll(".bubbleMe").forEach((el,i)=>{let t=el.querySelector(".tick");if(!t){t=document.createElement("span");t.className="tick";el.appendChild(t)}t.textContent=" "+(mine[i]&&mine[i].seen?"✓✓":"✓")})},2000)</script></body></html>
