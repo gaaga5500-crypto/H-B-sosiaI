@@ -1,0 +1,47 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>H&B Admin</title>
+<style>body{background:#0f172a;color:white;font-family:Arial;text-align:center} .card{background:#1e293b;margin:10px;padding:15px;border-radius:12px;text-align:right} input{width:85%;padding:10px;border-radius:8px;border:0;margin:5px} .btn{background:#38bdf8;border:0;padding:10px 15px;font-weight:bold;border-radius:8px} .btnRed{background:#ef4444;color:white;border:0;padding:8px;border-radius:8px} .btnGreen{background:#22c55e;color:white;border:0;padding:8px;border-radius:8px} .row{display:flex;justify-content:space-between;background:#0f172a;padding:10px;margin:5px;border-radius:8px}</style>
+</head>
+<body>
+<h1>H&B <span style="color:#38bdf8">Admin</span></h1>
+<div id="login" class="card" style="text-align:center">
+<h2>🔐 دخول الأدمين</h2>
+<input id="pass" type="password" placeholder="كلمة سر الأدمين"><br>
+<button class="btn" onclick="login()">دخول</button>
+</div>
+<div id="app" style="display:none">
+<div class="card"><h3>📊 إحصائيات</h3><div id="stats"></div></div>
+<div class="card"><h3>👥 المستخدمين</h3><div id="users"></div></div>
+<div class="card"><h3>📝 المنشورات</h3><div id="posts"></div></div>
+</div>
+<script>
+let PASS="";
+function login(){
+  PASS=document.getElementById('pass').value;
+  load();
+  document.getElementById('login').style.display='none';
+  document.getElementById('app').style.display='block';
+}
+async function api(url, opt={}){
+  opt.headers={...(opt.headers||{}), 'x-admin-pass': PASS};
+  let r=await fetch(url, opt);
+  if(r.status===403) return alert("كلمة السر غالطة!");
+  return r.json();
+}
+async function load(){
+  let s=await api('/api/admin/stats');
+  document.getElementById('stats').innerHTML=`مستخدمين: ${s.totalUsers} | منشورات: ${s.totalPosts} | محظور: ${s.banned}`;
+  let u=await api('/api/admin/users');
+  document.getElementById('users').innerHTML=u.map(x=>`<div class="row"><span>${x.name} ${x.banned?'🚫':''}</span><span>${x.banned?`<button class="btnGreen" onclick="unban('${x.name}')">Unban</button>`:`<button class="btnRed" onclick="ban('${x.name}')">Ban</button>`}</span></div>`).join('');
+  let p=await api('/api/admin/posts');
+  document.getElementById('posts').innerHTML=p.map(x=>`<div class="row"><span><b>${x.name}:</b> ${x.text}</span><button class="btnRed" onclick="delPost(${x.id})">حذف</button></div>`).join('');
+}
+async function ban(n){ await api('/api/admin/ban',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n})}); load(); }
+async function unban(n){ await api('/api/admin/unban',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n})}); load(); }
+async function delPost(id){ if(confirm("تحذف هاذ المنشور؟")){ await api('/api/admin/posts/'+id,{method:'DELETE'}); load(); } }
+</script>
+</body>
+</html>
